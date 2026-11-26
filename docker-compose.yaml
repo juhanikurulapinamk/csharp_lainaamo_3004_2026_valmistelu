@@ -1,0 +1,35 @@
+# Kehitysympäristö: API ajetaan Linux-kontissa (.NET SDK -image),
+# jolloin Windowsin Smart App Control ei estä käännettyä API.dll:ää.
+#
+# Käynnistys:  docker compose up
+#             (lisää ensin "TokenKey" (väh. 64 merkkiä) API/appsettings.json-tiedostoon)
+# Pysäytys:    Ctrl+C  (tai docker compose down)
+#
+# Lähdekoodi jaetaan konttiin, ja `dotnet watch` kääntää ja käynnistää
+# sovelluksen uudelleen automaattisesti, kun muokkaat .cs-tiedostoja.
+
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /src/API
+    command: dotnet watch run --no-launch-profile --non-interactive
+    ports:
+      - "5161:5161"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5161
+      # Windowsista jaetuissa kansioissa tiedostomuutokset huomataan vain pollaamalla
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+    volumes:
+      - .:/src
+      # bin ja obj pidetään kontin omissa volumeissa, jotta ne eivät sekoitu
+      # Windowsilla tehtyihin käännöksiin
+      - api-bin:/src/API/bin
+      - api-obj:/src/API/obj
+      # NuGet-pakettien välimuisti säilyy käynnistysten välillä
+      - nuget-cache:/root/.nuget/packages
+
+volumes:
+  api-bin:
+  api-obj:
+  nuget-cache:

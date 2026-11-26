@@ -90,6 +90,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
 
 builder.Services.AddScoped<ITokenTool, SymmetricTokenTool>();
 
+builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
+
 
 
 var app = builder.Build();

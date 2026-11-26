@@ -18,6 +18,7 @@ public class ItemService(DataContext _repository) : IItemService
         
         return await _repository
         .Items
+        .AsNoTracking()
         .Include(i => i.Category)
         .Include(i => i.Copies)
         .ToListAsync();

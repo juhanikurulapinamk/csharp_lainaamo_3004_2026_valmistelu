@@ -3,6 +3,7 @@
 using API.CustomExceptions;
 using API.Dtos;
 using API.Interfaces;
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +11,7 @@ namespace API.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class UsersController(IUserService _userService) : ControllerBase
+    public class UsersController(IUserService _userService, IMapper _mapper) : ControllerBase
     {
 
         
@@ -20,20 +21,15 @@ namespace API.Controllers
         public async Task<ActionResult<IEnumerable<UserDto>>> GetAll()
         {
             var users = await _userService.GetAll();
-            var userDtos = new List<UserDto>();
             
             
-            foreach (var user in users)
-            {
-                userDtos.Add(new UserDto
-                {
-                    Id = user.Id,
-                    UserName = user.UserName,
-                    Role = user.Role
-                });
-            }
-
-            return Ok(userDtos);
+            
+           
+            return Ok(
+            // Sitten käytämme Mapia näin. users-muuttuja sisältää kokoelman AppUser-modelluokan instansseja
+            // se mäpätään UserDtohon
+            _mapper.Map<IEnumerable<UserDto>>(users));
+        
 
         }
 

@@ -28,8 +28,10 @@ services:
       - api-obj:/src/API/obj
       # NuGet-pakettien välimuisti säilyy käynnistysten välillä
       - nuget-cache:/root/.nuget/packages
+      - ${APPDATA}/Microsoft/UserSecrets:/root/.microsoft/usersecrets:ro
 
 volumes:
   api-bin:
   api-obj:
   nuget-cache:
+  
